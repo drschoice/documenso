@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { VALID_DATE_FORMAT_VALUES } from '@documenso/lib/constants/date-formats';
 import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
 import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/i18n';
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { isValidRedirectUrl } from '@documenso/lib/utils/is-valid-redirect-url';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { DocumentMetaSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
@@ -133,8 +134,8 @@ export const ZDocumentMetaCreateSchema = z.object({
   distributionMethod: ZDocumentMetaDistributionMethodSchema.optional(),
   signingOrder: z.nativeEnum(DocumentSigningOrder).optional(),
   allowDictateNextSigner: z.boolean().optional(),
-  nextFieldNavigationTypes: z.array(z.nativeEnum(FieldType)).optional(),
-  nextFieldNavigationLabels: z.array(z.string()).optional(),
+  nextFieldNavigationTypes: z.array(z.nativeEnum(FieldType)).max(MAX_ITEMS_PER_REQUEST).optional(),
+  nextFieldNavigationLabels: z.array(z.string()).max(MAX_ITEMS_PER_REQUEST).optional(),
   redirectUrl: ZDocumentMetaRedirectUrlSchema.optional(),
   language: ZDocumentMetaLanguageSchema.optional(),
   /**

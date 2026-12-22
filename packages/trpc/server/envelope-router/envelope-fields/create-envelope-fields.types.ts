@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_FIELDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import {
   ZClampedFieldHeightSchema,
   ZClampedFieldPositionXSchema,
@@ -79,7 +80,7 @@ const ZCreateFieldSchema = z.union([
 
 export const ZCreateEnvelopeFieldsRequestSchema = z.object({
   envelopeId: z.string(),
-  data: ZCreateFieldSchema.array(),
+  data: ZCreateFieldSchema.array().max(MAX_FIELDS_PER_REQUEST),
 });
 
 export const ZCreateEnvelopeFieldsResponseSchema = z.object({

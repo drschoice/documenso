@@ -1,6 +1,10 @@
 import { DocumentSigningOrder, RecipientRole } from '@prisma/client';
 import { z } from 'zod';
 
+import {
+  MAX_FIELDS_PER_REQUEST,
+  MAX_RECIPIENTS_PER_REQUEST,
+} from '@documenso/lib/constants/request-limits';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
 import {
   ZDocumentMetaDateFormatSchema,
@@ -29,27 +33,30 @@ import { ZDocumentTitleSchema } from '../document-router/schema';
 export const ZCreateEmbeddingTemplateRequestSchema = z.object({
   title: ZDocumentTitleSchema,
   documentDataId: z.string(),
-  recipients: z.array(
-    z.object({
-      email: ZRecipientEmailSchema,
-      name: z.string(),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: z.number().optional(),
-      // We have an any cast so any changes here you need to update it in the embeding document edit page
-      // Search: "map<any>" to find it
-      fields: ZFieldAndMetaSchema.and(
-        z.object({
-          pageNumber: ZFieldPageNumberSchema,
-          pageX: ZFieldPageXSchema,
-          pageY: ZFieldPageYSchema,
-          width: ZFieldWidthSchema,
-          height: ZFieldHeightSchema,
-        }),
-      )
-        .array()
-        .optional(),
-    }),
-  ),
+  recipients: z
+    .array(
+      z.object({
+        email: ZRecipientEmailSchema,
+        name: z.string(),
+        role: z.nativeEnum(RecipientRole),
+        signingOrder: z.number().optional(),
+        // We have an any cast so any changes here you need to update it in the embeding document edit page
+        // Search: "map<any>" to find it
+        fields: ZFieldAndMetaSchema.and(
+          z.object({
+            pageNumber: ZFieldPageNumberSchema,
+            pageX: ZFieldPageXSchema,
+            pageY: ZFieldPageYSchema,
+            width: ZFieldWidthSchema,
+            height: ZFieldHeightSchema,
+          }),
+        )
+          .array()
+          .max(MAX_FIELDS_PER_REQUEST)
+          .optional(),
+      }),
+    )
+    .max(MAX_RECIPIENTS_PER_REQUEST),
   meta: z
     .object({
       subject: ZDocumentMetaSubjectSchema.optional(),

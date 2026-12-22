@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { TeamMemberRole } from '@documenso/prisma/generated/types';
 
 export const ZCreateTeamMembersRequestSchema = z.object({
@@ -11,6 +12,7 @@ export const ZCreateTeamMembersRequestSchema = z.object({
         teamRole: z.nativeEnum(TeamMemberRole).describe('The team role to add the user as'),
       }),
     )
+    .max(MAX_ITEMS_PER_REQUEST)
     .min(1)
     .superRefine((items, ctx) => {
       const seen = new Map<string, number>();

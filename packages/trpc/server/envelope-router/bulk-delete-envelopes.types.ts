@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_BULK_IDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
+
 // READ ME: IF YOU UNCOMMENT THIS THEN UNSKIP THE TEST IN api-access-envelope-bulk.spec.ts
 // Keeping this as a private API for a little while until we're sure it's stable and the request/response schemas are finalized.
 // export const bulkDeleteEnvelopesMeta: TrpcRouteMeta = {
@@ -15,6 +17,7 @@ import { z } from 'zod';
 export const ZBulkDeleteEnvelopesRequestSchema = z.object({
   envelopeIds: z
     .array(z.string())
+    .max(MAX_BULK_IDS_PER_REQUEST)
     .min(1)
     .max(100)
     .describe(

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_BULK_IDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
+
 import { ZSuccessResponseSchema } from '../schema';
 import type { TrpcRouteMeta } from '../trpc';
 import { ZRecipientWithSigningUrlSchema } from './schema';
@@ -19,6 +21,7 @@ export const ZRedistributeEnvelopeRequestSchema = z.object({
   envelopeId: z.string(),
   recipients: z
     .array(z.number())
+    .max(MAX_BULK_IDS_PER_REQUEST)
     .min(1)
     .describe('The IDs of the recipients to redistribute the envelope to.'),
 });
