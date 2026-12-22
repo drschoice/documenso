@@ -1,7 +1,8 @@
-import sharp from 'sharp';
+import { openUploadedImage } from './uploaded-image';
 
 export const loadLogo = async (file: Uint8Array) => {
-  const content = await sharp(file).toFormat('png', { quality: 80 }).toBuffer();
+  const image = await openUploadedImage(file);
+  const content = await image.toFormat('png', { quality: 80 }).toBuffer();
 
   return {
     contentType: 'image/png',

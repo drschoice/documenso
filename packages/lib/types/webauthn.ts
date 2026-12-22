@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_ITEMS_PER_REQUEST } from '../constants/request-limits';
+
 const ZClientExtensionResults = z.object({
   appid: z.boolean().optional(),
   credProps: z
@@ -31,7 +33,7 @@ export const ZRegistrationResponseJSONSchema = z.object({
     clientDataJSON: z.string(),
     attestationObject: z.string(),
     authenticatorData: z.string().optional(),
-    transports: z.array(z.string()).optional(),
+    transports: z.array(z.string()).max(MAX_ITEMS_PER_REQUEST).optional(),
     publicKeyAlgorithm: z.number().optional(),
     publicKey: z.string().optional(),
   }),

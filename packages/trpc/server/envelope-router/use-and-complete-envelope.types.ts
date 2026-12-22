@@ -1,6 +1,7 @@
 import { DocumentStatus, RecipientRole } from '@prisma/client';
 import { z } from 'zod';
 
+import { MAX_FIELDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { ZTemplateFieldFillValueSchema } from '@documenso/lib/types/template-field-fill';
 
 import type { TrpcRouteMeta } from '../trpc';
@@ -24,6 +25,7 @@ export const ZUseAndCompleteEnvelopeRequestSchema = ZUseEnvelopePayloadSchema.om
 }).extend({
   fieldValues: z
     .array(ZTemplateFieldFillValueSchema)
+    .max(MAX_FIELDS_PER_REQUEST)
     .describe(
       'The values to fill the template fields with, keyed by template field ID. All field types are supported, including signature, name, initials, email and date fields. Fields without an explicit value fall back to derived defaults (recipient name/email/initials, current date, field meta default values). Signature fields always require an explicit value, which is inserted as a typed signature.',
     )

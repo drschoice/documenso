@@ -2,6 +2,7 @@ import { FieldType } from '@prisma/client';
 import { z } from 'zod';
 
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from '../constants/pdf';
+import { MAX_FIELD_META_OPTIONS } from '../constants/request-limits';
 
 export const FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN = 'middle';
 export const FIELD_DEFAULT_GENERIC_ALIGN = 'left';
@@ -291,7 +292,7 @@ export type TFieldOptionValue = z.infer<typeof ZFieldOptionValue>;
  *   Absent means shown.
  */
 const ZOptionFieldMetaExtensions = {
-  values: z.array(ZFieldOptionValue).optional(),
+  values: z.array(ZFieldOptionValue).max(MAX_FIELD_META_OPTIONS).optional(),
   buttonSize: z.number().min(FIELD_MIN_BUTTON_SIZE).max(FIELD_MAX_BUTTON_SIZE).optional(),
   layout: z.enum(['box', 'free']).optional(),
   showOptionText: z.boolean().optional(),
@@ -318,7 +319,10 @@ export type TCheckboxFieldMeta = z.infer<typeof ZCheckboxFieldMeta>;
 
 export const ZDropdownFieldMeta = ZBaseFieldMeta.extend({
   type: z.literal('dropdown'),
-  values: z.array(z.object({ value: z.string() })).optional(),
+  values: z
+    .array(z.object({ value: z.string() }))
+    .max(MAX_FIELD_META_OPTIONS)
+    .optional(),
   defaultValue: z.string().optional(),
   ...ZConditionalMetaExtensions,
 });
@@ -374,7 +378,7 @@ export const ZFieldMetaPrefillFieldsSchema = z
       z.object({
         type: z.literal('checkbox'),
         label: z.string().optional(),
-        value: z.array(z.string()).optional(),
+        value: z.array(z.string()).max(MAX_FIELD_META_OPTIONS).optional(),
       }),
       z.object({
         type: z.literal('dropdown'),
