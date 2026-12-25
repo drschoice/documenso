@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_BULK_IDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { ZDocumentManySchema } from '@documenso/lib/types/document';
 
 import type { TrpcRouteMeta } from '../trpc';
@@ -15,7 +16,7 @@ export const getDocumentsByIdsMeta: TrpcRouteMeta = {
 };
 
 export const ZGetDocumentsByIdsRequestSchema = z.object({
-  documentIds: z.array(z.number()).min(1),
+  documentIds: z.array(z.number()).max(MAX_BULK_IDS_PER_REQUEST).min(1),
 });
 
 export const ZGetDocumentsByIdsResponseSchema = z.object({

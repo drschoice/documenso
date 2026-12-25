@@ -26,17 +26,26 @@ tsRestHonoApp
   .all('/zapier/subscribe', async (c) => subscribeHandler(c.req.raw))
   .all('/zapier/unsubscribe', async (c) => unsubscribeHandler(c.req.raw));
 
-tsRestHonoApp.mount('/', async (request) => {
-  return fetchRequestHandler({
-    request,
-    contract: ApiContractV1,
-    router: ApiContractV1Implementation,
-    options: {
-      errorHandler: (err) => {
-        if (err instanceof TsRestHttpError && err.statusCode === 500) {
-          console.error(err);
-        }
+// Hand ts-rest a fresh Request with the full path (/api/v1/...), which is what
+// its contract matches on. Hono 4.13 started stripping the /api/v1 prefix from
+// mounted requests (every contract route became a 404), and passing the raw
+// request through (`replaceRequest: false`) breaks under the dev server's
+// request object. `new Request(url, request)` is what Hono 4.12 did here.
+tsRestHonoApp.mount(
+  '/',
+  async (request) => {
+    return fetchRequestHandler({
+      request,
+      contract: ApiContractV1,
+      router: ApiContractV1Implementation,
+      options: {
+        errorHandler: (err) => {
+          if (err instanceof TsRestHttpError && err.statusCode === 500) {
+            console.error(err);
+          }
+        },
       },
-    },
-  });
-});
+    });
+  },
+  { replaceRequest: (request) => new Request(request.url, request) },
+);

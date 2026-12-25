@@ -1,6 +1,7 @@
 import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import { z } from 'zod';
 
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
 import { OrganisationGroupSchema } from '@documenso/prisma/generated/zod/modelSchema/OrganisationGroupSchema';
 
@@ -17,8 +18,12 @@ import { OrganisationGroupSchema } from '@documenso/prisma/generated/zod/modelSc
 export const ZFindOrganisationGroupsRequestSchema = ZFindSearchParamsSchema.extend({
   organisationId: z.string(),
   organisationGroupId: z.string().optional(),
-  organisationRoles: z.nativeEnum(OrganisationMemberRole).array().optional(),
-  types: z.nativeEnum(OrganisationGroupType).array().optional(),
+  organisationRoles: z
+    .nativeEnum(OrganisationMemberRole)
+    .array()
+    .max(MAX_ITEMS_PER_REQUEST)
+    .optional(),
+  types: z.nativeEnum(OrganisationGroupType).array().max(MAX_ITEMS_PER_REQUEST).optional(),
 });
 
 export const ZFindOrganisationGroupsResponseSchema = ZFindResultResponse.extend({

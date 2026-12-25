@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import {
+  MAX_FIELDS_PER_REQUEST,
+  MAX_RECIPIENTS_PER_REQUEST,
+} from '@documenso/lib/constants/request-limits';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
 import {
   ZDocumentMetaDateFormatSchema,
@@ -30,30 +34,33 @@ export const ZUpdateEmbeddingDocumentRequestSchema = z.object({
   documentId: z.number(),
   title: ZDocumentTitleSchema,
   externalId: ZDocumentExternalIdSchema.optional(),
-  recipients: z.array(
-    z.object({
-      id: z.number().optional(),
-      email: zEmail(),
-      name: z.string(),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: z.number().optional(),
-      // We have an any cast so any changes here you need to update it in the embeding document edit page
-      // Search: "map<any>" to find it
-      fields: ZFieldAndMetaSchema.and(
-        z.object({
-          id: z.number().optional(),
-          pageNumber: ZFieldPageNumberSchema,
-          pageX: ZFieldPageXSchema,
-          pageY: ZFieldPageYSchema,
-          width: ZFieldWidthSchema,
-          height: ZFieldHeightSchema,
-          envelopeItemId: z.string(),
-        }),
-      )
-        .array()
-        .optional(),
-    }),
-  ),
+  recipients: z
+    .array(
+      z.object({
+        id: z.number().optional(),
+        email: zEmail(),
+        name: z.string(),
+        role: z.nativeEnum(RecipientRole),
+        signingOrder: z.number().optional(),
+        // We have an any cast so any changes here you need to update it in the embeding document edit page
+        // Search: "map<any>" to find it
+        fields: ZFieldAndMetaSchema.and(
+          z.object({
+            id: z.number().optional(),
+            pageNumber: ZFieldPageNumberSchema,
+            pageX: ZFieldPageXSchema,
+            pageY: ZFieldPageYSchema,
+            width: ZFieldWidthSchema,
+            height: ZFieldHeightSchema,
+            envelopeItemId: z.string(),
+          }),
+        )
+          .array()
+          .max(MAX_FIELDS_PER_REQUEST)
+          .optional(),
+      }),
+    )
+    .max(MAX_RECIPIENTS_PER_REQUEST),
   meta: z
     .object({
       subject: ZDocumentMetaSubjectSchema.optional(),

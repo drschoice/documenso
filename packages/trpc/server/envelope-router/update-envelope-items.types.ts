@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import EnvelopeItemSchema from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
 
 import { ZDocumentTitleSchema } from '../document-router/schema';
@@ -24,6 +25,7 @@ export const ZUpdateEnvelopeItemsRequestSchema = z.object({
       title: ZDocumentTitleSchema.optional(),
     })
     .array()
+    .max(MAX_ITEMS_PER_REQUEST)
     .min(1),
 });
 

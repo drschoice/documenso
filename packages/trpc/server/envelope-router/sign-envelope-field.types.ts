@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { ZRecipientActionAuthSchema } from '@documenso/lib/types/document-auth';
 import { ZFieldSchema } from '@documenso/lib/types/field';
 import { FieldType } from '@documenso/prisma/client';
@@ -8,7 +9,10 @@ import SignatureSchema from '@documenso/prisma/generated/zod/modelSchema/Signatu
 export const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [
   z.object({
     type: z.literal(FieldType.CHECKBOX),
-    value: z.array(z.number()).describe('The indices of the selected options'),
+    value: z
+      .array(z.number())
+      .max(MAX_ITEMS_PER_REQUEST)
+      .describe('The indices of the selected options'),
   }),
   z.object({
     type: z.literal(FieldType.RADIO),

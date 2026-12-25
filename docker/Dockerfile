@@ -130,6 +130,16 @@ COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/migrations ./pa
 # Generate the prisma client again
 RUN npx prisma generate --schema ./packages/prisma/schema.prisma
 
+# npm, npx, yarn and corepack only install dependencies; the container runs
+# prisma and node from node_modules. Their bundled packages (npm's pacote,
+# sigstore, tar, brace-expansion...) are fixable CVE watcher findings in an
+# image that never runs them (drschoice/devops#380).
+USER root
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
+USER nodejs
+
 
 # Get the start script from docker/
 COPY --chown=nodejs:nodejs ./docker/start.sh /app/apps/remix/start.sh

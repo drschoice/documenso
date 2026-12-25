@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_BULK_IDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import {
   ZConfidenceLevel,
   ZDetectableFieldType,
@@ -16,6 +17,7 @@ export const ZDetectFieldsRequestSchema = z.object({
     ),
   excludeEnvelopeItemIds: z
     .array(z.string())
+    .max(MAX_BULK_IDS_PER_REQUEST)
     .optional()
     .describe(
       'Optional list of envelope item IDs to exclude from AI detection. Items with these IDs are skipped entirely.',
