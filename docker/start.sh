@@ -25,7 +25,8 @@ printf "📊 Certificate status: http://localhost:3000/api/certificate-status\n"
 printf "👥 Community: https://github.com/documenso/documenso\n\n"
 
 printf "🗄️  Running database migrations...\n"
-npx prisma migrate deploy --schema ../../packages/prisma/schema.prisma
+# npx is removed from the image; run the prisma CLI installed in node_modules.
+node ../../node_modules/prisma/build/index.js migrate deploy --schema ../../packages/prisma/schema.prisma
 
 printf "🌟 Starting Documenso server...\n"
 # exec, so node is PID 1 and gets SIGTERM when the task stops, instead of being
