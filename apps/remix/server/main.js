@@ -9,6 +9,7 @@
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import handle from 'hono-react-router-adapter/node';
+import { RouterContextProvider } from 'react-router';
 
 import server from './hono/server/router.js';
 import * as build from './index.js';
@@ -28,7 +29,8 @@ server.use(
   }),
 );
 
-const handler = handle(build, server);
+// `future.v8_middleware` requires a `RouterContextProvider` as the load context.
+const handler = handle(build, server, { getLoadContext: () => new RouterContextProvider() });
 
 const port = parseInt(process.env.PORT || '3000', 10);
 
