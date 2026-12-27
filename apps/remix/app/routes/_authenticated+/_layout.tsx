@@ -15,6 +15,7 @@ import { Header } from '~/components/general/app-header';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { OrganisationBillingBanner } from '~/components/general/organisations/organisation-billing-banner';
 import { VerifyEmailBanner } from '~/components/general/verify-email-banner';
+import { authenticatedMiddleware } from '~/middleware/authenticated';
 import { TeamProvider } from '~/providers/team';
 
 import type { Route } from './+types/_layout';
@@ -25,6 +26,8 @@ import type { Route } from './+types/_layout';
  * Update values via providers.
  */
 export const shouldRevalidate = () => false;
+
+export const middleware = [authenticatedMiddleware];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const [session, banner] = await Promise.all([
