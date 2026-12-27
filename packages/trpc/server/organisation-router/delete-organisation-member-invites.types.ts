@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_BULK_IDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
+
 // export const deleteOrganisationMemberInvitesMeta: TrpcOpenApiMeta = {
 //   openapi: {
 //     method: 'POST',
@@ -12,9 +14,12 @@ import { z } from 'zod';
 
 export const ZDeleteOrganisationMemberInvitesRequestSchema = z.object({
   organisationId: z.string(),
-  invitationIds: z.array(z.string()).refine((items) => new Set(items).size === items.length, {
-    message: 'Invitation IDs must be unique, no duplicate values allowed',
-  }),
+  invitationIds: z
+    .array(z.string())
+    .max(MAX_BULK_IDS_PER_REQUEST)
+    .refine((items) => new Set(items).size === items.length, {
+      message: 'Invitation IDs must be unique, no duplicate values allowed',
+    }),
 });
 
 export const ZDeleteOrganisationMemberInvitesResponseSchema = z.void();

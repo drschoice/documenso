@@ -3,6 +3,11 @@ import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 
 import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
+import {
+  MAX_FIELDS_PER_REQUEST,
+  MAX_ITEMS_PER_REQUEST,
+  MAX_RECIPIENTS_PER_REQUEST,
+} from '@documenso/lib/constants/request-limits';
 import { ZDocumentSchema } from '@documenso/lib/types/document';
 import {
   ZDocumentAccessAuthTypesSchema,
@@ -96,7 +101,7 @@ export const ZCreateDocumentFromDirectTemplateRequestSchema = z.object({
   directRecipientEmail: zEmail().max(254),
   directTemplateToken: z.string().min(1),
   directTemplateExternalId: z.string().optional(),
-  signedFieldValues: z.array(ZSignFieldWithTokenMutationSchema),
+  signedFieldValues: z.array(ZSignFieldWithTokenMutationSchema).max(MAX_FIELDS_PER_REQUEST),
   templateUpdatedAt: z.date(),
   nextSigner: z
     .object({
@@ -118,6 +123,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
         ...ZRecipientNamePartsRequestSchema,
       }),
     )
+    .max(MAX_RECIPIENTS_PER_REQUEST)
     .describe('The information of the recipients to create the document with.'),
   distributeDocument: z
     .boolean()
@@ -136,6 +142,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
         envelopeItemId: z.string(),
       }),
     )
+    .max(MAX_ITEMS_PER_REQUEST)
     .describe(
       'The data IDs of alternative PDFs to use when creating the document. If not provided, the PDF attached to the template will be used.',
     )
@@ -150,6 +157,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
 
   prefillFields: z
     .array(ZFieldMetaPrefillFieldsSchema)
+    .max(MAX_ITEMS_PER_REQUEST)
     .describe(
       'The fields to prefill on the document before sending it out. Useful when you want to create a document from an existing template and pre-fill the fields with specific values.',
     )
@@ -171,8 +179,11 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
       uploadSignatureEnabled: ZDocumentMetaUploadSignatureEnabledSchema.optional(),
       drawSignatureEnabled: ZDocumentMetaDrawSignatureEnabledSchema.optional(),
       allowDictateNextSigner: z.boolean().optional(),
-      nextFieldNavigationTypes: z.array(z.nativeEnum(FieldType)).optional(),
-      nextFieldNavigationLabels: z.array(z.string()).optional(),
+      nextFieldNavigationTypes: z
+        .array(z.nativeEnum(FieldType))
+        .max(MAX_ITEMS_PER_REQUEST)
+        .optional(),
+      nextFieldNavigationLabels: z.array(z.string()).max(MAX_ITEMS_PER_REQUEST).optional(),
       envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullish(),
     })
     .describe('Override values from the template for the created document.')
@@ -186,6 +197,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(MAX_ITEMS_PER_REQUEST)
     .optional(),
 
   formValues: ZDocumentFormValuesSchema.optional(),
@@ -201,6 +213,7 @@ export const ZCreateCompletedDocumentFromTemplateRequestSchema =
   }).extend({
     fieldValues: z
       .array(ZTemplateFieldFillValueSchema)
+      .max(MAX_FIELDS_PER_REQUEST)
       .describe(
         'The values to fill the template fields with, keyed by template field ID. All field types are supported, including signature, name, initials, email and date fields. Fields without an explicit value fall back to derived defaults (recipient name/email/initials, current date, field meta default values). Signature fields always require an explicit value, which is inserted as a typed signature.',
       )
@@ -260,8 +273,16 @@ export const ZCreateTemplateV2RequestSchema = z.object({
   folderId: z.string().optional(),
   externalId: z.string().nullish(),
   visibility: z.nativeEnum(DocumentVisibility).optional(),
-  globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional().default([]),
-  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional().default([]),
+  globalAccessAuth: z
+    .array(ZDocumentAccessAuthTypesSchema)
+    .max(MAX_ITEMS_PER_REQUEST)
+    .optional()
+    .default([]),
+  globalActionAuth: z
+    .array(ZDocumentActionAuthTypesSchema)
+    .max(MAX_ITEMS_PER_REQUEST)
+    .optional()
+    .default([]),
   publicTitle: ZTemplatePublicTitleSchema.optional(),
   publicDescription: ZTemplatePublicDescriptionSchema.optional(),
   type: z.nativeEnum(TemplateType).optional(),
@@ -274,6 +295,7 @@ export const ZCreateTemplateV2RequestSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(MAX_ITEMS_PER_REQUEST)
     .optional(),
 });
 
@@ -304,8 +326,16 @@ export const ZUpdateTemplateRequestSchema = z.object({
       title: ZTemplateTitleSchema.optional(),
       externalId: z.string().nullish(),
       visibility: z.nativeEnum(DocumentVisibility).optional(),
-      globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional().default([]),
-      globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional().default([]),
+      globalAccessAuth: z
+        .array(ZDocumentAccessAuthTypesSchema)
+        .max(MAX_ITEMS_PER_REQUEST)
+        .optional()
+        .default([]),
+      globalActionAuth: z
+        .array(ZDocumentActionAuthTypesSchema)
+        .max(MAX_ITEMS_PER_REQUEST)
+        .optional()
+        .default([]),
       publicTitle: ZTemplatePublicTitleSchema.optional(),
       publicDescription: ZTemplatePublicDescriptionSchema.optional(),
       type: z.nativeEnum(TemplateType).optional(),

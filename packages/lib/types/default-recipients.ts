@@ -1,6 +1,7 @@
 import { RecipientRole } from '@prisma/client';
 import { z } from 'zod';
 
+import { MAX_RECIPIENTS_PER_REQUEST } from '../constants/request-limits';
 import { zEmail } from '../utils/zod';
 
 export const ZDefaultRecipientSchema = z.object({
@@ -11,6 +12,8 @@ export const ZDefaultRecipientSchema = z.object({
 
 export type TDefaultRecipient = z.infer<typeof ZDefaultRecipientSchema>;
 
-export const ZDefaultRecipientsSchema = z.array(ZDefaultRecipientSchema);
+export const ZDefaultRecipientsSchema = z
+  .array(ZDefaultRecipientSchema)
+  .max(MAX_RECIPIENTS_PER_REQUEST);
 
 export type TDefaultRecipients = z.infer<typeof ZDefaultRecipientsSchema>;

@@ -2,6 +2,11 @@ import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 
 import {
+  MAX_FIELDS_PER_REQUEST,
+  MAX_ITEMS_PER_REQUEST,
+  MAX_RECIPIENTS_PER_REQUEST,
+} from '@documenso/lib/constants/request-limits';
+import {
   ZDocumentAccessAuthTypesSchema,
   ZDocumentActionAuthTypesSchema,
 } from '@documenso/lib/types/document-auth';
@@ -30,8 +35,8 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
     title: ZDocumentTitleSchema.optional(),
     externalId: ZDocumentExternalIdSchema.nullish(),
     visibility: ZDocumentVisibilitySchema.optional(),
-    globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
-    globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
+    globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).max(MAX_ITEMS_PER_REQUEST).optional(),
+    globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).max(MAX_ITEMS_PER_REQUEST).optional(),
     folderId: z.string().nullish(),
 
     /**
@@ -71,7 +76,8 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
         message: 'Cannot provide both index and replaceFileIndex on the same envelope item',
         path: ['replaceFileIndex'],
       })
-      .array(),
+      .array()
+      .max(MAX_ITEMS_PER_REQUEST),
 
     /**
      * This is a set command.
@@ -87,8 +93,12 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
           height: ZClampedFieldHeightSchema,
           envelopeItemId: z.string(),
         }),
-      ).array(),
-    }).array(),
+      )
+        .array()
+        .max(MAX_FIELDS_PER_REQUEST),
+    })
+      .array()
+      .max(MAX_RECIPIENTS_PER_REQUEST),
 
     /**
      * The list of attachments for the envelope.
@@ -104,7 +114,8 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
       .extend({
         id: z.string().optional(),
       })
-      .array(),
+      .array()
+      .max(MAX_ITEMS_PER_REQUEST),
   }),
 
   meta: ZDocumentMetaUpdateSchema.optional(),
@@ -112,7 +123,7 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
 
 export const ZUpdateEmbeddingEnvelopeRequestSchema = zodFormData({
   payload: zfd.json(ZUpdateEmbeddingEnvelopePayloadSchema),
-  files: zfd.repeatableOfType(zfdFile()),
+  files: zfd.repeatable(z.array(zfdFile()).max(MAX_ITEMS_PER_REQUEST)),
 });
 
 export const ZUpdateEmbeddingEnvelopeResponseSchema = z.void();

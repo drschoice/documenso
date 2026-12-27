@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_FIELD_META_OPTIONS } from '../constants/request-limits';
+
 /**
  * The values used to fill a template field when creating a completed document
  * from a template.
@@ -71,6 +73,7 @@ export const ZTemplateFieldFillValueSchema = z
         value: z
           .array(z.string())
           .min(1)
+          .max(MAX_FIELD_META_OPTIONS)
           .describe('The values of the options to check, not the indices.'),
       }),
       z.object({

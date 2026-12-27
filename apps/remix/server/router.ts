@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { contextStorage } from 'hono/context-storage';
 import { cors } from 'hono/cors';
 import type { RequestIdVariables } from 'hono/request-id';
@@ -28,6 +29,11 @@ import {
 } from '@documenso/lib/utils/access-log';
 import { env } from '@documenso/lib/utils/env';
 import { logger } from '@documenso/lib/utils/logger';
+import {
+  MAX_REQUEST_BODY_BYTES,
+  isMultipartRequest,
+  maxMultipartBodyBytes,
+} from '@documenso/lib/utils/request-body-limit';
 import { openApiDocument } from '@documenso/trpc/server/open-api';
 
 import { aiRoute } from './api/ai/route';
@@ -85,6 +91,23 @@ app.use('*', async (c, next) => {
     );
   }
 });
+
+/**
+ * Cap request bodies before anything reads them: file uploads get room for
+ * several full-size PDFs, everything else a few times the largest real JSON body.
+ */
+const payloadTooLarge = () => new Response('Payload Too Large', { status: 413 });
+const requestBodyLimit = bodyLimit({ maxSize: MAX_REQUEST_BODY_BYTES, onError: payloadTooLarge });
+const multipartBodyLimit = bodyLimit({
+  maxSize: maxMultipartBodyBytes(),
+  onError: payloadTooLarge,
+});
+
+app.use('*', async (c, next) =>
+  isMultipartRequest(c.req.header('content-type'))
+    ? multipartBodyLimit(c, next)
+    : requestBodyLimit(c, next),
+);
 
 /**
  * Attach session and context to requests.

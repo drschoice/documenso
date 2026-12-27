@@ -1,6 +1,7 @@
 import { OrganisationMemberRole } from '@prisma/client';
 import { z } from 'zod';
 
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { zEmail } from '@documenso/lib/utils/zod';
 
 // export const createOrganisationMemberInvitesMeta: TrpcOpenApiMeta = {
@@ -22,6 +23,7 @@ export const ZCreateOrganisationMemberInvitesRequestSchema = z.object({
         organisationRole: z.nativeEnum(OrganisationMemberRole),
       }),
     )
+    .max(MAX_ITEMS_PER_REQUEST)
     .min(1)
     .refine(
       (invitations) => {

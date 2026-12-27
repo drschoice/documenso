@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_BULK_IDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
+
 import { ZSuccessResponseSchema } from '../schema';
 import type { TrpcRouteMeta } from '../trpc';
 
@@ -18,6 +20,7 @@ export const ZRedistributeDocumentRequestSchema = z.object({
   documentId: z.number(),
   recipients: z
     .array(z.number())
+    .max(MAX_BULK_IDS_PER_REQUEST)
     .min(1)
     .describe('The IDs of the recipients to redistribute the document to.'),
 });

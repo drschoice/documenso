@@ -2,6 +2,10 @@ import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 
 import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
+import {
+  MAX_ITEMS_PER_REQUEST,
+  MAX_RECIPIENTS_PER_REQUEST,
+} from '@documenso/lib/constants/request-limits';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
 import { ZDocumentFormValuesSchema } from '@documenso/lib/types/document-form-values';
 import {
@@ -53,6 +57,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
         signingOrder: z.number().optional(),
       }),
     )
+    .max(MAX_RECIPIENTS_PER_REQUEST)
     .describe('The information of the recipients to create the document with.')
     .optional(),
   distributeDocument: z
@@ -72,6 +77,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
           .describe('The envelope item ID from the template to replace with the uploaded file.'),
       }),
     )
+    .max(MAX_ITEMS_PER_REQUEST)
     .describe(
       'Map uploaded files to specific envelope items in the template. If not provided, files will be ignored.',
     )
@@ -84,6 +90,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
     .optional(),
   prefillFields: z
     .array(ZFieldMetaPrefillFieldsSchema)
+    .max(MAX_ITEMS_PER_REQUEST)
     .describe(
       'The fields to prefill on the document before sending it out. Useful when you want to create a document from an existing template and pre-fill the fields with specific values.',
     )
@@ -116,6 +123,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(MAX_ITEMS_PER_REQUEST)
     .optional(),
 
   formValues: ZDocumentFormValuesSchema.optional(),
@@ -123,7 +131,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
 
 export const ZUseEnvelopeRequestSchema = zodFormData({
   payload: zfd.json(ZUseEnvelopePayloadSchema),
-  files: zfd.repeatableOfType(zfdFile()).optional(),
+  files: zfd.repeatable(z.array(zfdFile()).max(MAX_ITEMS_PER_REQUEST)).optional(),
 });
 
 export const ZUseEnvelopeResponseSchema = z.object({

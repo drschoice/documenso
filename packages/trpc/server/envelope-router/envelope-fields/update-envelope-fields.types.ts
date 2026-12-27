@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_FIELDS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { ZFieldSchema } from '@documenso/lib/types/field';
 import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
 
@@ -39,7 +40,7 @@ const ZUpdateFieldSchema = ZUpdateFieldBaseSchema.and(ZCoordinatePositionSchema.
 
 export const ZUpdateEnvelopeFieldsRequestSchema = z.object({
   envelopeId: z.string(),
-  data: ZUpdateFieldSchema.array(),
+  data: ZUpdateFieldSchema.array().max(MAX_FIELDS_PER_REQUEST),
 });
 
 export const ZUpdateEnvelopeFieldsResponseSchema = z.object({

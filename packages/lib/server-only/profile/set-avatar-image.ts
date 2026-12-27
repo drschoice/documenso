@@ -88,6 +88,10 @@ export const setAvatarImage = async ({
     oldAvatarImageId = user.avatarImageId;
   }
 
+  // Decode the new image before touching the old one, so a rejected upload
+  // leaves the current avatar in place.
+  const optimisedBytes = bytes ? await optimiseAvatar(bytes) : null;
+
   if (oldAvatarImageId) {
     await prisma.avatarImage.delete({
       where: {
@@ -98,9 +102,7 @@ export const setAvatarImage = async ({
 
   let newAvatarImageId: string | null = null;
 
-  if (bytes) {
-    const optimisedBytes = await optimiseAvatar(bytes);
-
+  if (optimisedBytes) {
     const avatarImage = await prisma.avatarImage.create({
       data: {
         bytes: optimisedBytes.toString('base64'),

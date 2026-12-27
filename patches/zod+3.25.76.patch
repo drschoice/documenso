@@ -1,0 +1,50 @@
+diff --git a/node_modules/zod/v3/types.cjs b/node_modules/zod/v3/types.cjs
+index 11ed4df..c58bb60 100644
+--- a/node_modules/zod/v3/types.cjs
++++ b/node_modules/zod/v3/types.cjs
+@@ -1790,6 +1790,9 @@ class ZodArray extends ZodType {
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) {
++                    return parseUtil_js_1.INVALID;
++                }
+                 status.dirty();
+             }
+         }
+@@ -1816,7 +1819,9 @@ class ZodArray extends ZodType {
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                // Patched: stop before parsing each element of an oversized array,
++                // so a huge request array can't exhaust memory.
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         if (ctx.common.async) {
+diff --git a/node_modules/zod/v3/types.js b/node_modules/zod/v3/types.js
+index 40b11c0..d87216f 100644
+--- a/node_modules/zod/v3/types.js
++++ b/node_modules/zod/v3/types.js
+@@ -1769,6 +1769,9 @@ export class ZodArray extends ZodType {
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) {
++                    return INVALID;
++                }
+                 status.dirty();
+             }
+         }
+@@ -1795,7 +1798,9 @@ export class ZodArray extends ZodType {
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                // Patched: stop before parsing each element of an oversized array,
++                // so a huge request array can't exhaust memory.
++                return INVALID;
+             }
+         }
+         if (ctx.common.async) {

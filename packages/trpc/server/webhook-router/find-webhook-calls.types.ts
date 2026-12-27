@@ -1,6 +1,7 @@
 import { WebhookCallStatus, WebhookTriggerEvents } from '@prisma/client';
 import { z } from 'zod';
 
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
 import WebhookCallSchema from '@documenso/prisma/generated/zod/modelSchema/WebhookCallSchema';
 
@@ -9,6 +10,7 @@ export const ZFindWebhookCallsRequestSchema = ZFindSearchParamsSchema.extend({
   status: z.nativeEnum(WebhookCallStatus).optional(),
   events: z
     .array(z.nativeEnum(WebhookTriggerEvents))
+    .max(MAX_ITEMS_PER_REQUEST)
     .optional()
     .refine((arr) => !arr || new Set(arr).size === arr.length, {
       message: 'Events must be unique',

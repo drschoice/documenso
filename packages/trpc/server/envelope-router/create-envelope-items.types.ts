@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 
+import { MAX_ITEMS_PER_REQUEST } from '@documenso/lib/constants/request-limits';
 import EnvelopeItemSchema from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
 
 import { zfdFile, zodFormData } from '../../utils/zod-form-data';
@@ -24,7 +25,7 @@ export const ZCreateEnvelopeItemsPayloadSchema = z.object({
 
 export const ZCreateEnvelopeItemsRequestSchema = zodFormData({
   payload: zfd.json(ZCreateEnvelopeItemsPayloadSchema),
-  files: zfd.repeatableOfType(zfdFile()),
+  files: zfd.repeatable(z.array(zfdFile()).max(MAX_ITEMS_PER_REQUEST)),
 });
 
 export const ZCreateEnvelopeItemsResponseSchema = z.object({

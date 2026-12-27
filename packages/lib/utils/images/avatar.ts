@@ -1,14 +1,15 @@
-import sharp from 'sharp';
+import { openUploadedImage } from './uploaded-image';
 
 export const optimiseAvatar = async (bytes: string) => {
-  return await sharp(Buffer.from(bytes, 'base64'))
-    .resize(512, 512)
-    .toFormat('jpeg', { quality: 75 })
-    .toBuffer();
+  const image = await openUploadedImage(Buffer.from(bytes, 'base64'));
+
+  return await image.resize(512, 512).toFormat('jpeg', { quality: 75 }).toBuffer();
 };
 
 export const loadAvatar = async (bytes: string) => {
-  const content = await sharp(Buffer.from(bytes, 'base64')).toFormat('jpeg').toBuffer();
+  const image = await openUploadedImage(Buffer.from(bytes, 'base64'));
+  const content = await image.toFormat('jpeg').toBuffer();
+
   return {
     contentType: 'image/jpeg',
     content,
